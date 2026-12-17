@@ -1,6 +1,22 @@
 # IncidentOps AI — Intelligent Incident Investigation & Response
 
-An end-to-end **AI-Powered Incident Response Agent** built with **FastAPI**, **React + Vite + Recharts**, **Hindsight Long-Term Memory (`hindsight-client`)**, **Groq LLM**, and **Open-Source Local Embeddings (`fastembed`)**, grounded on the real **LogHub `HDFS_v1`** dataset.
+**IncidentOps AI** is an **AI-Powered Incident Response Agent** designed to help software engineers and SRE/IT teams investigate production failures without troubleshooting recurring issues from scratch.
+
+---
+
+## What This Project Is About
+
+When technical failures occur in distributed systems, engineering teams often spend hours sifting through raw logs, re-investigating issues that already happened months ago, and repeating troubleshooting steps that previously failed. Basic LLM chatbots and plain log parsers lack long-term operational memory, hallucinate fixes without evidence, and cannot safely guide remediation.
+
+**IncidentOps AI** solves this by combining structured log analysis, **Hindsight** long-term agent memory, **Groq** LLM reasoning, and human-in-the-loop safety controls into a single closed-loop system that:
+- **Ingests & structures raw logs** (`.txt`, `.log`, `.csv`, `.json`) to detect abnormal patterns and extract line-level evidence.
+- **Remembers past incidents** — retrieving both *verified resolutions* (what fixed similar failures) and *failed attempts* (what did not work and why).
+- **Investigates root causes transparently** — explaining *why* a cause is suspected, citing exact log line numbers, and separating *possible* hypotheses from *confirmed* causes.
+- **Recommends safe, non-duplicate troubleshooting steps** — blocking unsupported restarts/maintenance actions when evidence is insufficient and preventing blind repetition of previously failed steps.
+- **Learns continuously from engineers** — requiring human Approve/Modify/Reject decisions, verifying follow-up logs before closing an incident, and retaining final outcomes in Hindsight for future incidents.
+
+### End-to-End 10-Stage Pipeline
+`Ingest Logs` → `Parse & Group Events` → `Recall Past Resolutions & Failed Attempts (Hindsight)` → `Investigate with Evidence (Groq LLM)` → `Rank Root Causes & Confidence` → `Generate Safe Recommendations` → `Human Approval Gate` → `Verify Resolution Logs` → `Retain Outcome in Memory` → `Improve Future Investigations`
 
 ---
 
