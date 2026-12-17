@@ -88,15 +88,22 @@ Measured on **600** untruncated block traces (**150** Anomaly, **450** Normal) e
    ```
 2. **Configure Free-Tier External Services (Optional):**
    - **Groq API:** Create a free key at https://console.groq.com/keys and set `GROQ_API_KEY=...` (and `GROQ_MODEL`, e.g., `llama-3.3-70b-versatile` or `openai/gpt-oss-120b`) in `.env`.
-   - **Hindsight Server (Self-Hosted Docker):**
+   - **Hindsight Server (Self-Hosted via Docker):**
+     Run the official Hindsight memory server (`ghcr.io/vectorize-io/hindsight:latest`) locally via Docker (`8888` = API, `9999` = Hindsight Web UI):
      ```powershell
-     docker run -d --name hindsight -p 8888:8888 -p 9999:9999 `
+     docker run -d --name hindsight --restart unless-stopped `
+       -p 8888:8888 -p 9999:9999 `
        -e HINDSIGHT_API_LLM_PROVIDER=groq `
        -e HINDSIGHT_API_LLM_GROQ_SERVICE_TIER=on_demand `
        -e HINDSIGHT_API_LLM_API_KEY=$env:GROQ_API_KEY `
+       -v "$env:USERPROFILE\.hindsight-docker:/home/hindsight/.pg0" `
        ghcr.io/vectorize-io/hindsight:latest
      ```
-     Set `HINDSIGHT_BASE_URL=http://127.0.0.1:8888` in `.env`. If Hindsight is offline, the app automatically uses local embeddings.
+     - Verify the Hindsight Docker container is healthy:
+       ```powershell
+       curl.exe http://127.0.0.1:8888/health
+       ```
+     - Set `HINDSIGHT_BASE_URL=http://127.0.0.1:8888` in `.env` (`HINDSIGHT_API_LLM_GROQ_SERVICE_TIER=on_demand` avoids Groq's `service_tier: auto` error on standard/free-tier orgs). If the Docker container is stopped or unreachable, **IncidentOps AI** automatically falls back to local `fastembed` embeddings.
 
 ---
 
