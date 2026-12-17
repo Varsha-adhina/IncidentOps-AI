@@ -17,21 +17,7 @@ When technical failures occur in distributed systems, engineering teams often sp
 
 ### End-to-End 10-Stage Pipeline
 
-```mermaid
-flowchart TD
-    S1["1. Incident Data Ingestion (TXT, LOG, CSV, JSON)"] --> S2["2. Log Processing & Anomaly Grouping"]
-    S2 --> S3["3. Hindsight Memory Retrieval (Verified Resolutions & Failed Attempts)"]
-    S3 --> S4["4. Groq-Powered Investigation (Evidence + Memory Context)"]
-    S4 --> S5["5. Root Cause Analysis (Possible vs Confirmed + Evidence Lines)"]
-    S5 --> S6["6. Safe Recommendation Generation (Deduplicated & Evidence-Gated)"]
-    S6 --> S7{"7. Human Approval Gate (Approve / Modify / Reject)"}
-    S7 --> S8["8. Resolution Verification (Follow-Up Logs Check)"]
-    S8 -->|Resolved cleanly| S9A["9a. Retain Verified Resolution in Hindsight"]
-    S8 -->|Errors persist / Failed| S9B["9b. Retain Failed Attempt & Reason in Hindsight"]
-    S9A --> S10["10. Continuous Improvement on Future Incidents"]
-    S9B --> S10
-    S10 -.->|Recalled on next matching failure| S3
-```
+![IncidentOps AI 10-Stage Pipeline](docs/pipeline_flowchart.svg)
 
 ---
 

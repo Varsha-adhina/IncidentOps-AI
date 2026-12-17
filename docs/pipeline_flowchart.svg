@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1075" width="920" height="1075" role="img" aria-labelledby="title desc">
+  <title id="title">IncidentOps AI 10-Stage Incident Response Pipeline</title>
+  <desc id="desc">Flowchart illustrating log ingestion, processing, Hindsight memory recall, Groq investigation, root cause analysis, safe recommendations, human approval gate, resolution verification, and continuous learning feedback loop.</desc>
+
+  <defs>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5c5054" />
+    </marker>
+    <marker id="arrow-plum" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4c1934" />
+    </marker>
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#231a1d" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <style>
+    .eyebrow { font: 600 11px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: 1.6px; fill: #86797e; }
+    .heading { font: 600 22px 'Georgia', 'Times New Roman', serif; fill: #231a1d; }
+    .step-title { font: 600 14px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #231a1d; }
+    .step-sub { font: 400 12px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #5c5054; }
+    .step-title-inv { font: 600 14px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #ffffff; }
+    .step-sub-inv { font: 400 12px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #e6d7df; }
+    .badge-num { font: 700 12px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #4c1934; }
+    .badge-num-inv { font: 700 12px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #ffffff; }
+    .branch-label { font: 600 11px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #5c5054; }
+    .loop-label { font: 600 11.5px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #4c1934; }
+  </style>
+
+  <!-- Canvas Background -->
+  <rect x="0" y="0" width="920" height="1075" rx="16" fill="#f7f4ef" stroke="#e7e0d6" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="460" y="42" text-anchor="middle" class="eyebrow">INCIDENTOPS AI · SYSTEM ARCHITECTURE</text>
+  <text x="460" y="70" text-anchor="middle" class="heading">End-to-End 10-Stage Incident Response Pipeline</text>
+
+  <!-- Stage 1 -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="96" width="520" height="62" rx="10" fill="#ffffff" stroke="#e7e0d6" stroke-width="1.2" />
+    <circle cx="232" cy="127" r="14" fill="#f2ede6" />
+    <text x="232" y="131" text-anchor="middle" class="badge-num">1</text>
+    <text x="260" y="122" class="step-title">Incident Data Ingestion</text>
+    <text x="260" y="142" class="step-sub">Accept TXT, LOG, CSV, and JSON / JSONL logs and incident context</text>
+  </g>
+  <line x1="460" y1="158" x2="460" y2="184" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+
+  <!-- Stage 2 -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="186" width="520" height="62" rx="10" fill="#ffffff" stroke="#e7e0d6" stroke-width="1.2" />
+    <circle cx="232" cy="217" r="14" fill="#f2ede6" />
+    <text x="232" y="221" text-anchor="middle" class="badge-num">2</text>
+    <text x="260" y="212" class="step-title">Log Processing &amp; Anomaly Grouping</text>
+    <text x="260" y="232" class="step-sub">Parse timestamps, levels, block/trace IDs, patterns &amp; line evidence</text>
+  </g>
+  <line x1="460" y1="248" x2="460" y2="274" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+
+  <!-- Stage 3 (Hindsight Recall Highlight) -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="276" width="520" height="64" rx="10" fill="#4c1934" stroke="#361224" stroke-width="1.2" />
+    <circle cx="232" cy="308" r="14" fill="rgba(255,255,255,0.18)" />
+    <text x="232" y="312" text-anchor="middle" class="badge-num-inv">3</text>
+    <text x="260" y="303" class="step-title-inv">Hindsight Memory Retrieval</text>
+    <text x="260" y="323" class="step-sub-inv">Recall similar incidents, verified resolutions &amp; prior failed attempts</text>
+  </g>
+  <line x1="460" y1="340" x2="460" y2="366" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+
+  <!-- Stage 4 -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="368" width="520" height="62" rx="10" fill="#ffffff" stroke="#e7e0d6" stroke-width="1.2" />
+    <circle cx="232" cy="399" r="14" fill="#f2ede6" />
+    <text x="232" y="403" text-anchor="middle" class="badge-num">4</text>
+    <text x="260" y="394" class="step-title">Groq-Powered Investigation</text>
+    <text x="260" y="414" class="step-sub">Analyze log evidence alongside retrieved memories &amp; KB runbooks</text>
+  </g>
+  <line x1="460" y1="430" x2="460" y2="456" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+
+  <!-- Stage 5 -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="458" width="520" height="62" rx="10" fill="#ffffff" stroke="#e7e0d6" stroke-width="1.2" />
+    <circle cx="232" cy="489" r="14" fill="#f2ede6" />
+    <text x="232" y="493" text-anchor="middle" class="badge-num">5</text>
+    <text x="260" y="484" class="step-title">Root Cause Analysis</text>
+    <text x="260" y="504" class="step-sub">Rank possible vs confirmed causes with confidence &amp; exact line citations</text>
+  </g>
+  <line x1="460" y1="520" x2="460" y2="546" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+
+  <!-- Stage 6 -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="548" width="520" height="62" rx="10" fill="#ffffff" stroke="#e7e0d6" stroke-width="1.2" />
+    <circle cx="232" cy="579" r="14" fill="#f2ede6" />
+    <text x="232" y="583" text-anchor="middle" class="badge-num">6</text>
+    <text x="260" y="574" class="step-title">Safe Recommendation Generation</text>
+    <text x="260" y="594" class="step-sub">Deduplicate steps, avoid failed actions &amp; gate operational changes</text>
+  </g>
+  <line x1="460" y1="610" x2="460" y2="636" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+
+  <!-- Stage 7 (Human Approval Gate) -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="638" width="520" height="62" rx="10" fill="#fbf3e6" stroke="#ebd7b5" stroke-width="1.4" />
+    <circle cx="232" cy="669" r="14" fill="#ffffff" stroke="#ebd7b5" />
+    <text x="232" y="673" text-anchor="middle" class="badge-num" style="fill:#8a5618">7</text>
+    <text x="260" y="664" class="step-title" style="fill:#5e390c">Human Approval Gate</text>
+    <text x="260" y="684" class="step-sub" style="fill:#7c521c">Approve, Modify, or Reject actions (automated execution disabled)</text>
+  </g>
+  <line x1="460" y1="700" x2="460" y2="726" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+
+  <!-- Stage 8 -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="728" width="520" height="62" rx="10" fill="#ffffff" stroke="#e7e0d6" stroke-width="1.2" />
+    <circle cx="232" cy="759" r="14" fill="#f2ede6" />
+    <text x="232" y="763" text-anchor="middle" class="badge-num">8</text>
+    <text x="260" y="754" class="step-title">Resolution Verification</text>
+    <text x="260" y="774" class="step-sub">Validate follow-up logs &amp; operator feedback before closing incident</text>
+  </g>
+
+  <!-- Branch Lines from Stage 8 to 9a & 9b -->
+  <path d="M 380 790 L 380 812 L 260 812 L 260 834" fill="none" stroke="#275c38" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+  <path d="M 540 790 L 540 812 L 660 812 L 660 834" fill="none" stroke="#912932" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+  <rect x="266" y="801" width="98" height="18" rx="4" fill="#f7f4ef" />
+  <text x="315" y="814" text-anchor="middle" class="branch-label" style="fill:#275c38">Logs Clean</text>
+  <rect x="556" y="801" width="104" height="18" rx="4" fill="#f7f4ef" />
+  <text x="608" y="814" text-anchor="middle" class="branch-label" style="fill:#912932">Errors Persist</text>
+
+  <!-- Stage 9a (Verified Resolution) -->
+  <g filter="url(#card-shadow)">
+    <rect x="92" y="836" width="336" height="64" rx="10" fill="#eef5ef" stroke="#cde2d0" stroke-width="1.4" />
+    <circle cx="122" cy="868" r="14" fill="#ffffff" stroke="#cde2d0" />
+    <text x="122" y="872" text-anchor="middle" class="badge-num" style="fill:#275c38">9a</text>
+    <text x="148" y="863" class="step-title" style="fill:#1e4a2c">Retain Verified Resolution</text>
+    <text x="148" y="883" class="step-sub" style="fill:#376545">Save proven root cause &amp; fix in Hindsight</text>
+  </g>
+
+  <!-- Stage 9b (Failed Attempt) -->
+  <g filter="url(#card-shadow)">
+    <rect x="492" y="836" width="336" height="64" rx="10" fill="#fbeded" stroke="#e9c6c6" stroke-width="1.4" />
+    <circle cx="522" cy="868" r="14" fill="#ffffff" stroke="#e9c6c6" />
+    <text x="522" y="872" text-anchor="middle" class="badge-num" style="fill:#912932">9b</text>
+    <text x="548" y="863" class="step-title" style="fill:#751e26">Retain Failed Attempt</text>
+    <text x="548" y="883" class="step-sub" style="fill:#8e373f">Record unsuccessful actions &amp; reason</text>
+  </g>
+
+  <!-- Merge Lines from 9a & 9b to Stage 10 -->
+  <path d="M 260 900 L 260 924 L 380 924 L 380 946" fill="none" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+  <path d="M 660 900 L 660 924 L 540 924 L 540 946" fill="none" stroke="#5c5054" stroke-width="1.6" marker-end="url(#arrow-dark)" />
+
+  <!-- Stage 10 (Continuous Improvement) -->
+  <g filter="url(#card-shadow)">
+    <rect x="200" y="948" width="520" height="64" rx="10" fill="#240b18" stroke="#240b18" stroke-width="1.2" />
+    <circle cx="232" cy="980" r="14" fill="rgba(255,255,255,0.16)" />
+    <text x="232" y="984" text-anchor="middle" class="badge-num-inv">10</text>
+    <text x="260" y="975" class="step-title-inv">Continuous Improvement</text>
+    <text x="260" y="995" class="step-sub-inv">Surface proven solutions &amp; block repeated failures on new incidents</text>
+  </g>
+
+  <!-- Continuous Learning Feedback Loop (Stage 10 -> Stage 3) -->
+  <path d="M 200 980 L 52 980 L 52 308 L 196 308" fill="none" stroke="#4c1934" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-plum)" />
+  <text x="36" y="644" text-anchor="middle" transform="rotate(-90 36 644)" class="loop-label">
+    Long-Term Learning Loop · Recalled on Future Matching Incidents
+  </text>
+</svg>
