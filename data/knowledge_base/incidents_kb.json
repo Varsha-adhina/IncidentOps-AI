@@ -1,0 +1,291 @@
+[
+  {
+    "kb_id": "KB-DOC-001",
+    "title": "HDFS Block Replication SocketTimeoutException / WriteBlock Failure",
+    "source_type": "documented_postmortem",
+    "provenance": "Apache Hadoop HDFS Troubleshooting & Jira HDFS-9881 / HDFS-10715 documented DataNode pipeline failures",
+    "dataset_origin": "external_documented_kb",
+    "service": "hdfs-datanode",
+    "severity": "high",
+    "symptoms": [
+      "Receiving block failed with java.net.SocketTimeoutException",
+      "writeBlock received exception java.io.IOException: Connection reset by peer",
+      "PacketResponder terminating due to pipeline timeout",
+      "Adding an already existing block or failed block transfer"
+    ],
+    "log_patterns": [
+      "writeBlock .* received exception",
+      "SocketTimeoutException",
+      "PacketResponder .* Exception",
+      "Receiving block .* src: .* dest:"
+    ],
+    "root_cause": "DataNode write pipeline stall caused by network congestion, socket read timeout (dfs.client.socket-timeout), or saturated disk I/O on a downstream DataNode in the replication pipeline.",
+    "confidence_notes": "Documented Apache HDFS failure pattern; confirm by correlating DataNode GC/disk latency and network packet drops.",
+    "recommended_steps": [
+      {
+        "step_order": 1,
+        "action": "Inspect DataNode disk I/O latency and available disk space on the destination host.",
+        "command_hint": "iostat -xz 1 5 && df -h",
+        "rationale": "Slow disk flushes cause downstream PacketResponder timeouts in the 3-way replication pipeline.",
+        "risk_level": "low",
+        "prerequisites": ["SSH or observability access to target DataNode"]
+      },
+      {
+        "step_order": 2,
+        "action": "Verify network connectivity, MTU mismatch, and TCP retransmits between source and destination DataNodes.",
+        "command_hint": "ss -ti && netstat -s | grep -i retrans",
+        "rationale": "SocketTimeoutException and Connection reset by peer frequently arise from transient NIC drops or MTU mismatches.",
+        "risk_level": "low",
+        "prerequisites": ["Source and destination DataNode IPs extracted from log evidence"]
+      },
+      {
+        "step_order": 3,
+        "action": "Check DataNode xceiver thread saturation (dfs.datanode.max.transfer.threads) and JVM GC pause logs.",
+        "command_hint": "hdfs dfsadmin -report",
+        "rationale": "Exhausted transfer threads or stop-the-world GC pauses prevent timely ACK responses to upstream nodes.",
+        "risk_level": "medium",
+        "prerequisites": ["HDFS admin read privileges"]
+      }
+    ],
+    "verification_criteria": [
+      "Subsequent writeBlock operations for new blocks complete without PacketResponder exceptions.",
+      "Under-replicated block count stabilizes to 0 via hdfs fsck."
+    ]
+  },
+  {
+    "kb_id": "KB-DOC-002",
+    "title": "HDFS Block Missing / Under-Replicated After Unexpected Block Deletion or Node Loss",
+    "source_type": "documented_postmortem",
+    "provenance": "Apache Hadoop Operations Guide & Cloudera/Hortonworks HDFS Block Recovery Runbook",
+    "dataset_origin": "external_documented_kb",
+    "service": "hdfs-namenode",
+    "severity": "critical",
+    "symptoms": [
+      "NameSystem.allocateBlock followed by incomplete replication and missing replica reports",
+      "Block deletion requested before replication completed",
+      "addStoredBlock: Redundant addStoredBlock request or missing block in FSNamesystem",
+      "Interrupted block stream followed by delete"
+    ],
+    "log_patterns": [
+      "Redundant addStoredBlock",
+      "ask .* to delete",
+      "Block.* is not valid",
+      "PendingReplicationMonitor timed out"
+    ],
+    "root_cause": "Block replica lost or invalidated mid-pipeline due to premature DataNode restart, disk failure, or PendingReplicationMonitor timeout before minimum replication factor was met.",
+    "confidence_notes": "Requires cross-checking NameNode fsck status for the affected block ID to confirm whether healthy replicas remain.",
+    "recommended_steps": [
+      {
+        "step_order": 1,
+        "action": "Run read-only HDFS fsck on the affected block ID to inspect replica locations and health.",
+        "command_hint": "hdfs fsck / -files -blocks -locations | grep <block_id>",
+        "rationale": "Confirms whether at least one valid replica remains before any recovery or decommissioning action.",
+        "risk_level": "low",
+        "prerequisites": ["HDFS CLI access with read permissions"]
+      },
+      {
+        "step_order": 2,
+        "action": "Check DataNode heartbeat status and recent volume failures in NameNode UI / dfsadmin.",
+        "command_hint": "hdfs dfsadmin -printTopology",
+        "rationale": "Identifies dead or stale DataNodes causing pending replication timeouts.",
+        "risk_level": "low",
+        "prerequisites": ["NameNode RPC access"]
+      },
+      {
+        "step_order": 3,
+        "action": "Trigger controlled replication recovery only after confirming healthy source replica exists (never force delete corrupt files without backup).",
+        "command_hint": "hdfs debug recoverLease -path <affected_file> -retries 3",
+        "rationale": "Safely closes unfinalized block leases if client terminated abnormally.",
+        "risk_level": "high",
+        "prerequisites": ["Human approval required", "Confirmed file path from fsck"]
+      }
+    ],
+    "verification_criteria": [
+      "hdfs fsck reports HEALTHY status with zero missing blocks.",
+      "NameNode PendingReplicationMonitor timeout warnings cease."
+    ]
+  },
+  {
+    "kb_id": "KB-DOC-003",
+    "title": "HDFS NameNode SafeMode / EditLog & Storage Directory Exhaustion",
+    "source_type": "documented_postmortem",
+    "provenance": "Apache Hadoop HDFS High Availability & SafeMode Postmortem Documentation",
+    "dataset_origin": "external_documented_kb",
+    "service": "hdfs-namenode",
+    "severity": "critical",
+    "symptoms": [
+      "NameNode remains in SafeMode due to insufficient reported blocks",
+      "No space left on device when writing edit log or block metadata",
+      "FSNamesystemSafeMode threshold not reached"
+    ],
+    "log_patterns": [
+      "SafeModeException",
+      "No space left on device",
+      "Reported blocks .* needs additional"
+    ],
+    "root_cause": "Storage volume exhaustion on NameNode/DataNode or insufficient DataNode block reports keeping the cluster in SafeMode.",
+    "confidence_notes": "Direct disk exhaustion can be verified immediately via filesystem usage metrics.",
+    "recommended_steps": [
+      {
+        "step_order": 1,
+        "action": "Check disk utilization and inode usage on NameNode metadata and DataNode block volumes.",
+        "command_hint": "df -h && df -i",
+        "rationale": "Full metadata partitions halt edit log writes and force NameNode into SafeMode.",
+        "risk_level": "low",
+        "prerequisites": ["Host shell or metrics access"]
+      },
+      {
+        "step_order": 2,
+        "action": "Verify which DataNodes have not reported blocks to NameNode.",
+        "command_hint": "hdfs dfsadmin -safemode get && hdfs dfsadmin -report",
+        "rationale": "Leaving SafeMode prematurely without recovering missing DataNodes risks data loss.",
+        "risk_level": "low",
+        "prerequisites": ["HDFS admin read access"]
+      },
+      {
+        "step_order": 3,
+        "action": "Free non-essential logs/tmp files (never delete dfs.namenode.name.dir) and restart offline DataNodes before considering safemode leave.",
+        "command_hint": "hdfs dfsadmin -safemode leave",
+        "rationale": "SafeMode exit should only follow verified DataNode recovery.",
+        "risk_level": "high",
+        "prerequisites": ["Human approval required", "Confirmed >= minimum replication block threshold"]
+      }
+    ],
+    "verification_criteria": [
+      "SafeMode status is OFF.",
+      "Metadata write operations succeed without IOException."
+    ]
+  },
+  {
+    "kb_id": "KB-DOC-004",
+    "title": "HDFS Block Checksum Verification Failure (BlockSender / DataXceiver)",
+    "source_type": "documented_postmortem",
+    "provenance": "Apache HDFS DataNode BlockScanner & ChecksumErrorException Reference",
+    "dataset_origin": "external_documented_kb",
+    "service": "hdfs-datanode",
+    "severity": "high",
+    "symptoms": [
+      "ChecksumException while serving block",
+      "Got error while serving blk_ to client",
+      "Unexpected EOF while trying to read block"
+    ],
+    "log_patterns": [
+      "ChecksumException",
+      "Got error, status=ERROR",
+      "Unexpected EOF",
+      "Serving block .* failed"
+    ],
+    "root_cause": "Corrupted block data on local DataNode disk sector or truncated block file during incomplete client flush.",
+    "confidence_notes": "Check SMART disk diagnostics alongside HDFS DirectoryScanner logs.",
+    "recommended_steps": [
+      {
+        "step_order": 1,
+        "action": "Inspect DataNode logs and kernel dmesg for I/O or disk sector errors.",
+        "command_hint": "dmesg -T | grep -iE 'error|i/o|nvme|sd'",
+        "rationale": "Silent disk corruption causes checksum mismatches during BlockSender reads.",
+        "risk_level": "low",
+        "prerequisites": ["Host diagnostic access"]
+      },
+      {
+        "step_order": 2,
+        "action": "Verify healthy replicas of the block on peer DataNodes using hdfs fsck.",
+        "command_hint": "hdfs fsck / -files -blocks -locations",
+        "rationale": "HDFS can automatically re-replicate from healthy peers once the corrupt replica is marked bad.",
+        "risk_level": "low",
+        "prerequisites": ["HDFS read access"]
+      }
+    ],
+    "verification_criteria": [
+      "Client reads succeed from healthy replica.",
+      "Corrupt replica count returns to 0."
+    ]
+  },
+  {
+    "kb_id": "KB-SYN-001",
+    "title": "[SYNTHETIC] Repeated DataNode Connection Refused During Rolling Restart",
+    "source_type": "synthetic",
+    "provenance": "Synthetic test incident created for validating recurring-incident memory retrieval and human-in-the-loop verification.",
+    "dataset_origin": "synthetic_test_kb",
+    "service": "hdfs-datanode",
+    "severity": "medium",
+    "symptoms": [
+      "ConnectException: Connection refused on port 50010",
+      "DataXceiver pipeline retry exhausted for block transfer",
+      "Temporary block transfer failures coinciding with node maintenance window"
+    ],
+    "log_patterns": [
+      "Connection refused",
+      "50010",
+      "DataXceiver",
+      "Failed to transfer"
+    ],
+    "root_cause": "Target DataNode daemon stopped or restarted without entering HDFS decommissioning/maintenance mode first, causing active client write pipelines to fail.",
+    "confidence_notes": "Synthetic scenario for testing rolling-maintenance correlation.",
+    "recommended_steps": [
+      {
+        "step_order": 1,
+        "action": "Confirm DataNode service health and active listening port 50010/9866.",
+        "command_hint": "systemctl status hadoop-hdfs-datanode && ss -tlnp | grep 50010",
+        "rationale": "Verifies whether the daemon crashed or is undergoing maintenance.",
+        "risk_level": "low",
+        "prerequisites": ["Host access"]
+      },
+      {
+        "step_order": 2,
+        "action": "Use HDFS maintenance mode or graceful decommissioning before restarting DataNodes.",
+        "command_hint": "hdfs dfsadmin -refreshNodes",
+        "rationale": "Prevents active write pipelines from routing blocks to a node about to shut down.",
+        "risk_level": "medium",
+        "prerequisites": ["Human approval required", "Updated dfs.hosts.exclude or maintenance list"]
+      }
+    ],
+    "verification_criteria": [
+      "DataNode registers with NameNode and passes heartbeat checks.",
+      "Zero Connection refused errors in subsequent block transfers."
+    ]
+  },
+  {
+    "kb_id": "KB-SYN-002",
+    "title": "[SYNTHETIC] API Gateway / Upstream Database Pool Exhaustion Cascade",
+    "source_type": "synthetic",
+    "provenance": "Synthetic multi-service incident created for testing JSON/CSV log ingestion outside HDFS logs.",
+    "dataset_origin": "synthetic_test_kb",
+    "service": "payment-api",
+    "severity": "high",
+    "symptoms": [
+      "HTTP 503 Service Unavailable spikes",
+      "SQLAlchemy QueuePool limit exceeded / connection acquisition timeout",
+      "Slow query lock contention on orders table"
+    ],
+    "log_patterns": [
+      "QueuePool limit",
+      "timeout",
+      "503",
+      "deadlock"
+    ],
+    "root_cause": "Long-running unindexed transactions holding row locks caused worker threads to exhaust the database connection pool.",
+    "confidence_notes": "Synthetic scenario for demonstrating non-HDFS structured JSON/CSV incident troubleshooting.",
+    "recommended_steps": [
+      {
+        "step_order": 1,
+        "action": "Inspect active database locks and long-running queries.",
+        "command_hint": "SELECT pid, now() - query_start AS duration, state, query FROM pg_stat_activity WHERE state != 'idle' ORDER BY duration DESC;",
+        "rationale": "Identifies blocking transactions holding locks and starving the connection pool.",
+        "risk_level": "low",
+        "prerequisites": ["Read-only DB monitoring role"]
+      },
+      {
+        "step_order": 2,
+        "action": "Adjust statement_timeout and inspect pool_size/max_overflow configuration before terminating blocking queries.",
+        "command_hint": "SELECT pg_terminate_backend(<blocking_pid>);",
+        "rationale": "Terminating a runaway query restores pool availability, but requires confirming transaction rollback safety.",
+        "risk_level": "high",
+        "prerequisites": ["Human approval required", "Confirmed PID is safe to roll back"]
+      }
+    ],
+    "verification_criteria": [
+      "Connection pool wait time drops below 50ms.",
+      "HTTP 503 error rate returns to 0%."
+    ]
+  }
+]
