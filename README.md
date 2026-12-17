@@ -16,7 +16,22 @@ When technical failures occur in distributed systems, engineering teams often sp
 - **Learns continuously from engineers** — requiring human Approve/Modify/Reject decisions, verifying follow-up logs before closing an incident, and retaining final outcomes in Hindsight for future incidents.
 
 ### End-to-End 10-Stage Pipeline
-`Ingest Logs` → `Parse & Group Events` → `Recall Past Resolutions & Failed Attempts (Hindsight)` → `Investigate with Evidence (Groq LLM)` → `Rank Root Causes & Confidence` → `Generate Safe Recommendations` → `Human Approval Gate` → `Verify Resolution Logs` → `Retain Outcome in Memory` → `Improve Future Investigations`
+
+```mermaid
+flowchart TD
+    S1["1. Incident Data Ingestion (TXT, LOG, CSV, JSON)"] --> S2["2. Log Processing & Anomaly Grouping"]
+    S2 --> S3["3. Hindsight Memory Retrieval (Verified Resolutions & Failed Attempts)"]
+    S3 --> S4["4. Groq-Powered Investigation (Evidence + Memory Context)"]
+    S4 --> S5["5. Root Cause Analysis (Possible vs Confirmed + Evidence Lines)"]
+    S5 --> S6["6. Safe Recommendation Generation (Deduplicated & Evidence-Gated)"]
+    S6 --> S7{"7. Human Approval Gate (Approve / Modify / Reject)"}
+    S7 --> S8["8. Resolution Verification (Follow-Up Logs Check)"]
+    S8 -->|Resolved cleanly| S9A["9a. Retain Verified Resolution in Hindsight"]
+    S8 -->|Errors persist / Failed| S9B["9b. Retain Failed Attempt & Reason in Hindsight"]
+    S9A --> S10["10. Continuous Improvement on Future Incidents"]
+    S9B --> S10
+    S10 -.->|Recalled on next matching failure| S3
+```
 
 ---
 
